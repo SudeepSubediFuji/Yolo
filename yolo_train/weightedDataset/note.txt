@@ -1,0 +1,97 @@
+Optimizer name:AdamW (
+Parameter Group 0
+    amsgrad: False
+    betas: (0.9, 0.999)
+    capturable: False
+    decoupled_weight_decay: True
+    differentiable: False
+    eps: 1e-08
+    foreach: None
+    fused: True
+    initial_lr: 0.001429
+    lr: 0.001429
+    maximize: False
+    param_group: weight
+    weight_decay: 0.0005
+
+Parameter Group 1
+    amsgrad: False
+    betas: (0.9, 0.999)
+    capturable: False
+    decoupled_weight_decay: True
+    differentiable: False
+    eps: 1e-08
+    foreach: None
+    fused: True
+    initial_lr: 0.001429
+    lr: 0.001429
+    maximize: False
+    param_group: bn
+    weight_decay: 0.0
+
+Parameter Group 2
+    amsgrad: False
+    betas: (0.9, 0.999)
+    capturable: False
+    decoupled_weight_decay: True
+    differentiable: False
+    eps: 1e-08
+    foreach: None
+    fused: True
+    initial_lr: 0.001429
+    lr: 0.001429
+    maximize: False
+    param_group: bias
+    weight_decay: 0.0
+)
+amp-> Automatic Mixed Precision
+grad -> gradient
+
+## Optimizer working/command flow  
+
+# 1. Unscale FP16 gradients back to FP32 so AdamW/SGD can use them
+self.scaler.unscale_(self.optimizer)
+
+# 2. Clip exploding gradients (max_norm=10.0)
+torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=10.0)
+
+# 3. Apply the weight update (param.grad is STILL intact here!)
+self.scaler.step(self.optimizer)
+self.scaler.update()
+
+# 4. Fire callback -> THEN wipe param.grad to None
+self.run_callbacks("on_before_zero_grad")
+self.optimizer.zero_grad()
+
+
+
+
+
+
+
+
+Total count of data:
+
+training data:
+22-> facemask 
+16 -> spoof face mask 
+
+---------
+38 -> total face mask
+
+cardboard_mask 
+cardboardface_angle1 -> 11
+24 -> cardboardface
+---------
+35-> total cardboard facemask
+
+real_face -> 550
+total_photo->621
+
+validation_data:
+cardboard_val:10+11
+cardboard_facemask:11+15
+real_face:335
+total :381
+
+
